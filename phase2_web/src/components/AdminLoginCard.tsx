@@ -41,7 +41,7 @@ export function AdminLoginCard({
             <span>Trang chủ</span>
           </Link>
           <span className="rounded-full border border-[#C5A572]/50 bg-[#F3EFE4] px-3 py-1 text-xs font-medium text-[#173D2B]">
-            Bếp Nhà Xanh Ops
+            Vận hành Bếp Nhà Xanh
           </span>
         </div>
 

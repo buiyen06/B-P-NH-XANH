@@ -18,7 +18,7 @@ const playfairDisplay = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Bếp Nhà Xanh — Modern Vietnamese Dining & Reservation",
+  title: "Bếp Nhà Xanh — Ẩm thực Việt Đương Đại & Đặt Bàn Trực Tuyến",
   description:
     "Trọn vị thiên nhiên – Trọn vẹn khoảnh khắc. Nhà hàng ẩm thực Việt Nam đương đại với nguyên liệu hữu cơ theo mùa và đặt bàn trực tuyến.",
 };

@@ -70,8 +70,8 @@ export function Footer({ onOpenBooking }: FooterProps) {
         </div>
 
         <div className="mt-10 border-t border-[#FAF8F2]/15 pt-6 text-xs text-[#E8DCC7]/70">
-          © {new Date().getFullYear()} Bếp Nhà Xanh — Modern Vietnamese Dining &
-          Reservation.
+          © {new Date().getFullYear()} Bếp Nhà Xanh — Ẩm thực Việt đương đại &
+          Đặt bàn trực tuyến.
         </div>
       </div>
     </footer>

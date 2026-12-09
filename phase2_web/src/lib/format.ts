@@ -16,20 +16,69 @@ export function formatPhoneDisplay(phone: string): string {
   return phone;
 }
 
-/** Format ISO/datetime-local strings concisely for Vietnamese dining UI. */
+const VN_BOOKING_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+};
+
+/**
+ * Format ISO/datetime-local strings concisely for Vietnamese dining UI.
+ * Avoids passing space-separated "YYYY-MM-DD HH:mm" directly to `new Date()`,
+ * which returns Invalid Date in Safari/WebKit.
+ */
 export function formatBookingTime(value: string): string {
-  const normalized = value.trim().replace("T", " ");
-  const parsed = new Date(normalized);
-  if (Number.isNaN(parsed.getTime())) {
-    return normalized;
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return "";
   }
+
+  const localMatch =
+    /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?$/.exec(
+      trimmed
+    );
+  if (localMatch) {
+    const year = Number(localMatch[1]);
+    const month = Number(localMatch[2]);
+    const day = Number(localMatch[3]);
+    const hour = Number(localMatch[4]);
+    const minute = Number(localMatch[5]);
+    const second = localMatch[6] ? Number(localMatch[6]) : 0;
+
+    const utcDate = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+    const isValidCalendarDate =
+      utcDate.getUTCFullYear() === year &&
+      utcDate.getUTCMonth() === month - 1 &&
+      utcDate.getUTCDate() === day &&
+      utcDate.getUTCHours() === hour &&
+      utcDate.getUTCMinutes() === minute &&
+      utcDate.getUTCSeconds() === second;
+
+    if (!isValidCalendarDate) {
+      return trimmed;
+    }
+
+    return new Intl.DateTimeFormat("vi-VN", {
+      ...VN_BOOKING_TIME_OPTIONS,
+      timeZone: "UTC",
+    }).format(utcDate);
+  }
+
+  const isoCandidate = trimmed.replace(
+    /^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})/,
+    "$1T$2"
+  );
+  const parsed = new Date(isoCandidate);
+  if (Number.isNaN(parsed.getTime())) {
+    return trimmed;
+  }
+
   return new Intl.DateTimeFormat("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
+    ...VN_BOOKING_TIME_OPTIONS,
+    timeZone: "Asia/Ho_Chi_Minh",
   }).format(parsed);
 }
 

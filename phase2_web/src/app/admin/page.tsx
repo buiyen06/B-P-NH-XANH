@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   AdminDashboard,
   type AdminFilterStatus,
@@ -23,6 +23,7 @@ export default function AdminPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [dashboardError, setDashboardError] = useState<string | null>(null);
+  const latestRequestIdRef = useRef(0);
 
   const computeCounts = useCallback((rows: BookingRecord[]) => {
     const next: Record<AdminFilterStatus, number> = {
@@ -67,6 +68,7 @@ export default function AdminPage() {
 
   const loadForFilter = useCallback(
     async (pin: string, targetFilter: AdminFilterStatus) => {
+      const requestId = ++latestRequestIdRef.current;
       setIsLoading(true);
       setDashboardError(null);
       try {
@@ -76,6 +78,10 @@ export default function AdminPage() {
             ? Promise.resolve(null)
             : fetchBookings(pin, "all"),
         ]);
+
+        if (requestId !== latestRequestIdRef.current) {
+          return false;
+        }
 
         if (!filteredResult.ok) {
           if (filteredResult.status === 401) {
@@ -99,10 +105,15 @@ export default function AdminPage() {
         }
         return true;
       } catch {
+        if (requestId !== latestRequestIdRef.current) {
+          return false;
+        }
         setDashboardError("Mất kết nối máy chủ khi tải dữ liệu.");
         return false;
       } finally {
-        setIsLoading(false);
+        if (requestId === latestRequestIdRef.current) {
+          setIsLoading(false);
+        }
       }
     },
     [computeCounts, fetchBookings]
@@ -110,6 +121,7 @@ export default function AdminPage() {
 
   const handleAuthenticate = async (pin: string): Promise<boolean> => {
     setAuthError(null);
+    latestRequestIdRef.current += 1;
     try {
       const result = await fetchBookings(pin, "all");
       if (!result.ok) {
@@ -160,6 +172,13 @@ export default function AdminPage() {
         error?: string;
       } | null;
 
+      if (response.status === 401) {
+        latestRequestIdRef.current += 1;
+        setAdminPin(null);
+        setAuthError("Phiên đăng nhập không hợp lệ, vui lòng nhập lại PIN.");
+        return;
+      }
+
       if (!response.ok || !payload?.booking) {
         setDashboardError(
           payload?.error || "Không thể cập nhật trạng thái đơn."
@@ -176,6 +195,8 @@ export default function AdminPage() {
   };
 
   const handleLogout = () => {
+    latestRequestIdRef.current += 1;
+    setIsLoading(false);
     setAdminPin(null);
     setBookings([]);
     setCounts({ all: 0, new: 0, confirmed: 0, cancelled: 0 });

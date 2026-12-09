@@ -74,11 +74,12 @@ def normalize_price(value: Optional[str]) -> Optional[int]:
     if not cleaned or not re.fullmatch(r"[\d.,]+", cleaned):
         return None
 
-    # Treat exact 3-digit grouping (e.g. 285.000 or 1.250) as thousands separators.
+    # Treat exact 3-digit grouping (e.g. 285.000, 1.250, or 1,250k) as thousands separators.
+    # For triệu/tr (multiplier=1_000_000), a single comma like "1,250 triệu" stays decimal (1.25 triệu).
     if re.fullmatch(r"\d{1,3}(\.\d{3})+", cleaned):
         numeric_value = int(cleaned.replace(".", "")) * multiplier
-    elif re.fullmatch(r"\d{1,3}(,\d{3})+", cleaned) and multiplier == 1:
-        numeric_value = int(cleaned.replace(",", ""))
+    elif re.fullmatch(r"\d{1,3}(,\d{3})+", cleaned) and multiplier <= 1_000:
+        numeric_value = int(cleaned.replace(",", "")) * multiplier
     elif cleaned.count(",") + cleaned.count(".") == 1:
         numeric_value = round(float(cleaned.replace(",", ".")) * multiplier)
     elif cleaned.isdigit():

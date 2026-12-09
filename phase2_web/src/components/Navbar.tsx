@@ -51,7 +51,7 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
               Bếp Nhà Xanh
             </span>
             <span className="hidden text-[10px] uppercase tracking-[0.22em] text-[#879B70] sm:block">
-              Modern Vietnamese Dining
+              Ẩm thực Việt đương đại
             </span>
           </span>
         </Link>

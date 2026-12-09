@@ -34,6 +34,7 @@ BEP_NHA_XANH/
 ├── README.md
 ├── SUBMISSION.md
 ├── docs/
+│   ├── admin_proof.png
 │   └── supabase_proof.png
 ├── phase2_data/
 │   ├── raw_menu_leads.csv

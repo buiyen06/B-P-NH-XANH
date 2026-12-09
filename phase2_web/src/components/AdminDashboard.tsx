@@ -49,7 +49,12 @@ export function AdminDashboard({
   updatingId,
   errorMessage,
 }: AdminDashboardProps) {
+  const isExportDisabled = isLoading || updatingId !== null || bookings.length === 0;
+
   const handleExportCsv = () => {
+    if (isExportDisabled) {
+      return;
+    }
     const csvContent = buildBookingsCsv(bookings);
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -85,7 +90,7 @@ export function AdminDashboard({
               <h1 className="font-serif text-xl font-semibold text-[#173D2B] sm:text-2xl">
                 Quản trị Đặt bàn
               </h1>
-              <p className="text-xs text-[#526258]">Bếp Nhà Xanh Operations</p>
+              <p className="text-xs text-[#526258]">Vận hành Bếp Nhà Xanh</p>
             </div>
           </div>
 
@@ -106,7 +111,7 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={handleExportCsv}
-              disabled={bookings.length === 0}
+              disabled={isExportDisabled}
               className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#173D2B] px-4 py-2 text-sm font-medium text-[#FAF8F2] transition-colors hover:bg-[#102B1E] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Download className="h-4 w-4 text-[#C5A572]" aria-hidden="true" />
@@ -172,7 +177,9 @@ export function AdminDashboard({
               })}
             </div>
             <p className="text-xs text-[#526258]">
-              Đang hiển thị {bookings.length} đơn
+              {isLoading
+                ? "Đang tải danh sách đơn..."
+                : `Đang hiển thị ${bookings.length} đơn`}
             </p>
           </div>
 
