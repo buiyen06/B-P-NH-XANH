@@ -4,8 +4,9 @@ Hệ thống Thực đơn chuẩn (SSOT), Đặt bàn trực tuyến & Trang qu�
 
 ## Link triển khai
 
-- **Web Live (Vercel):** `<chờ cập nhật sau khi deploy Vercel>`
-- **Trang Quản trị (`/admin`):** `<chờ cập nhật sau khi deploy Vercel>/admin`
+- **GitHub Repo (Public):** https://github.com/buiyen06/B-P-NH-XANH
+- **Web Live (Vercel):** https://b-p-nh-xanh.vercel.app
+- **Trang Quản trị (`/admin`):** https://b-p-nh-xanh.vercel.app/admin
 
 ## Kiến trúc & Luồng dữ liệu
 

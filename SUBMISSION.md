@@ -1,9 +1,9 @@
 # Nộp bài Phase 2 — AI Data, Web & QA Ops
 
 ## 1. Thông tin sản phẩm
-- **GitHub Repo (Public):** https://github.com/<username>/<repo>
-- **Web Live (Vercel):** https://<ten-du-an>.vercel.app
-- **Trang Admin:** https://<ten-du-an>.vercel.app/admin
+- **GitHub Repo (Public):** https://github.com/buiyen06/B-P-NH-XANH
+- **Web Live (Vercel):** https://b-p-nh-xanh.vercel.app
+- **Trang Admin:** https://b-p-nh-xanh.vercel.app/admin
 - **Mã PIN test Sandbox (`/admin`):** <mã PIN dùng riêng cho bản lab để hệ thống chấm tự động>
 - **Ảnh chụp Supabase:** `docs/supabase_proof.png`
 

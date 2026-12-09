@@ -41,6 +41,7 @@ export function MenuCard({ item, onSelectDish }: MenuCardProps) {
             src={imageSrc}
             alt={item.item_name}
             fill
+            loading="eager"
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
             onError={() => setImageError(true)}
             className={`object-cover transition-transform duration-500 ${
