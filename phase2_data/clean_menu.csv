@@ -1,0 +1,16 @@
+item_code,item_name,category,price_vnd,branch_phone,status,image_url,description
+MN01,Lẩu Gà Lá É Đặc Biệt,Món chính,285000,0912345678,available,https://images.unsplash.com/photo-1547592166-23ac45744acd,Nồi lẩu gà ta nấu lá é Phú Yên cho 2-3 người
+MN02,Ba Chỉ Bò Mỹ Nướng Mật Ong,Món chính,165000,0912345678,available,https://images.unsplash.com/photo-1544025162-d76694265947,Thịt bò nhập khẩu ướp mật ong rừng
+MN03,Combo Gia Đình 4 Người,Combo,650000,0912345678,available,https://images.unsplash.com/photo-1555939594-58d7cb561ad1,1 nồi lẩu lớn + 2 đĩa nướng + rau nấm
+MN04,Trà Đào Cam Sả,Đồ uống,45000,0987654321,available,https://images.unsplash.com/photo-1556679343-c7306c1976bc,Trà đào thanh mát kèm lát cam tươi
+MN05,Cơm Chiên Hải Sản Trứng Muối,Món chính,140000,0987654321,out_of_stock,https://images.unsplash.com/photo-1603133872878-684f208fb84b,Tôm mực tươi và trứng muối bùi béo
+MN06,Combo Tiệc Công Ty 10 Người,Combo,1800000,0987654321,available,https://images.unsplash.com/photo-1504674900247-0877df9cc836,Set tiệc trọn gói 3 nồi lẩu + 5 món nướng
+MN07,Nộm Hoa Chuối Tai Heo,Khai vị,75000,0912345678,available,https://images.unsplash.com/photo-1512621776951-a57141f2eefd,Chua ngọt giòn sần sật giải ngấy
+MN09,Bò Lúc Lắc Khoai Tây Chiên,Món chính,195000,0909111222,available,https://images.unsplash.com/photo-1546069901-ba9599a7e63c,Thăn bò mềm xào tiêu đen ăn kèm khoai chiên
+MN10,Nước Ép Dưa Hấu Nguyên Chất,Đồ uống,38000,0909111222,out_of_stock,https://images.unsplash.com/photo-1527661591475-527312dd65f5,Ép tươi 100% không đường hóa học
+MN11,Sườn Nướng Tảng Sốt BBQ,Món chính,320000,0909111222,available,https://images.unsplash.com/photo-1529193591184-b1d58069ecdd,Sườn heo nướng chậm 4 tiếng mềm rục
+MN13,Combo Cặp Đôi Lãng Mạn,Combo,399000,0909111222,available,https://images.unsplash.com/photo-1414235077428-338989a2e8c0,1 lẩu nhỏ + 1 đĩa nướng + 2 ly trà đào
+MN14,Khoai Tây Lắc Phô Mai,Khai vị,55000,0912345678,out_of_stock,https://images.unsplash.com/photo-1573080496219-bb080dd4f877,Khoai chiên giòn phủ bột phô mai béo ngậy
+MN15,Trà Chanh Giã Tay Quảng Đông,Đồ uống,35000,0987654321,available,https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd,Thơm mùi chanh nước hoa giải nhiệt
+MN16,Lẩu Thái Tomyum Hải Sản,Món chính,310000,0912345678,available,https://images.unsplash.com/photo-1569718212165-3a8278d5f624,Vị chua cay đậm đà kèm tôm sú và nghêu
+MN17,Gà Rang Muối Lá Chanh,Món chính,175000,0909111222,available,https://images.unsplash.com/photo-1598515214211-89d3c73ae83b,Da gà giòn rụm thơm lừng lá chanh non

@@ -1,0 +1,33 @@
+# Environment files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+phase2_web/node_modules/
+phase2_web/.next/
+phase2_web/out/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+phase2_data/.venv/
+phase2_data/__pycache__/
+phase2_data/.pytest_cache/
+
+# OS & Editor
+.DS_Store
+Thumbs.db

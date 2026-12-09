@@ -1,0 +1,21 @@
+item_code,item_name,category,price_raw,branch_phone,status_raw,image_url,description
+MN01, lẩu gà lá é đặc biệt ,Món chính,285.000đ,0912.345.678,còn hàng,https://images.unsplash.com/photo-1547592166-23ac45744acd,Nồi lẩu gà ta nấu lá é Phú Yên cho 2-3 người
+MN02,ba chỉ bò mỹ nướng mật ong,món chính,165k,+84 912 345 678,AVAILABLE,images.unsplash.com/photo-1544025162-d76694265947,Thịt bò nhập khẩu ướp mật ong rừng
+MN01,Lẩu Gà Lá É Đặc Biệt,Món Chính,285000,84912345678,Còn,https://images.unsplash.com/photo-1547592166-23ac45744acd,
+MN03,Combo Gia Đình 4 Người,Combo,650.000 VNĐ,0912 345 678,còn,https://images.unsplash.com/photo-1555939594-58d7cb561ad1,1 nồi lẩu lớn + 2 đĩa nướng + rau nấm
+MN04,Trà Đào Cam Sả ,Đồ uống,45k,0987-654-321,CÒN HÀNG,https://images.unsplash.com/photo-1556679343-c7306c1976bc,Trà đào thanh mát kèm lát cam tươi
+MN05,Cơm Chiên Hải Sản Trứng Muối,Món chính,140.000đ,(+84) 987 654 321,hết hàng,https://images.unsplash.com/photo-1603133872878-684f208fb84b,Tôm mực tươi và trứng muối bùi béo
+MN06,Combo Tiệc Công Ty 10 Người,combo,"1,8tr",0987654321,available,https://images.unsplash.com/photo-1504674900247-0877df9cc836,Set tiệc trọn gói 3 nồi lẩu + 5 món nướng
+MN07,Nộm Hoa Chuối Tai Heo,Khai vị,75k,0912345678,còn hàng,https://images.unsplash.com/photo-1512621776951-a57141f2eefd,Chua ngọt giòn sần sật giải ngấy
+MN08,Món Thử Nghiệm Lỗi Giá,Món chính,miễn phí,0912345678,còn,,Dòng lỗi cố tình để test bộ lọc giá
+MN09,Bò Lúc Lắc Khoai Tây Chiên,Món chính,195.000,0909 111 222,còn hàng,https://images.unsplash.com/photo-1546069901-ba9599a7e63c,Thăn bò mềm xào tiêu đen ăn kèm khoai chiên
+MN04,trà đào cam sả,đồ uống,45.000đ,84987654321,còn hàng,https://images.unsplash.com/photo-1556679343-c7306c1976bc,Trà đào thanh mát kèm lát cam tươi
+MN10,Nước Ép Dưa Hấu Nguyên Chất,Đồ Uống,38k,0909.111.222,out_of_stock,https://images.unsplash.com/photo-1527661591475-527312dd65f5,Ép tươi 100% không đường hóa học
+MN11,Sườn Nướng Tảng Sốt BBQ,Món chính,320k,0909111222,còn hàng,images.unsplash.com/photo-1529193591184-b1d58069ecdd,Sườn heo nướng chậm 4 tiếng mềm rục
+MN12,Món Sai Số Điện Thoại,Khai vị,55k,091234,còn hàng,https://images.unsplash.com/photo-1540189549336-e6e99c3679fe,Dòng lỗi cố tình thiếu chữ số điện thoại
+MN13,Combo Cặp Đôi Lãng Mạn,Combo,399k,+84909111222,Còn Hàng,https://images.unsplash.com/photo-1414235077428-338989a2e8c0,1 lẩu nhỏ + 1 đĩa nướng + 2 ly trà đào
+MN14,Khoai Tây Lắc Phô Mai,Khai vị,55.000đ,0912 345 678,hết,https://images.unsplash.com/photo-1573080496219-bb080dd4f877,Khoai chiên giòn phủ bột phô mai béo ngậy
+MN15,Trà Chanh Giã Tay Quảng Đông,Đồ uống,35.000đ,0987654321,còn hàng,https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd,Thơm mùi chanh nước hoa giải nhiệt
+MN16,Lẩu Thái Tomyum Hải Sản,Món chính,310k,0912345678,available,https://images.unsplash.com/photo-1569718212165-3a8278d5f624,Vị chua cay đậm đà kèm tôm sú và nghêu
+MN17,Gà Rang Muối Lá Chanh,Món chính,175k,0909-111-222,còn hàng,https://images.unsplash.com/photo-1598515214211-89d3c73ae83b,Da gà giòn rụm thơm lừng lá chanh non
+MN18,,Món chính,120k,0912345678,còn hàng,https://images.unsplash.com/photo-1504674900247-0877df9cc836,Dòng lỗi cố tình bị trống tên món

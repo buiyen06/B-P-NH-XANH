@@ -1,0 +1,4 @@
+item_code,item_name,category,price_raw,branch_phone,status_raw,image_url,description,error_reason
+MN08,Món Thử Nghiệm Lỗi Giá,Món chính,miễn phí,0912345678,còn,,Dòng lỗi cố tình để test bộ lọc giá,invalid_price
+MN12,Món Sai Số Điện Thoại,Khai vị,55k,091234,còn hàng,https://images.unsplash.com/photo-1540189549336-e6e99c3679fe,Dòng lỗi cố tình thiếu chữ số điện thoại,invalid_phone
+MN18,,Món chính,120k,0912345678,còn hàng,https://images.unsplash.com/photo-1504674900247-0877df9cc836,Dòng lỗi cố tình bị trống tên món,missing_item_name
