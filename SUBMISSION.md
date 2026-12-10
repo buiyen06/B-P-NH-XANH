@@ -4,7 +4,7 @@
 - **GitHub Repo (Public):** https://github.com/buiyen06/B-P-NH-XANH
 - **Web Live (Vercel):** https://b-p-nh-xanh.vercel.app
 - **Trang Admin:** https://b-p-nh-xanh.vercel.app/admin
-- **Mã PIN test Sandbox (`/admin`):** <12345678>
+- **Mã PIN test Sandbox (`/admin`):** bnx-lab-2026
 - **Ảnh chụp Supabase:** `docs/supabase_proof.png`
 
 ## 2. Trả lời ngắn 5 câu hỏi hiểu bản chất (bằng lời của mình, mỗi câu 2–4 dòng)
