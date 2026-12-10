@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { RotateCcw, SearchX } from "lucide-react";
+import { normalizeVietnameseText } from "@/lib/format";
 import type { MenuItem } from "@/types";
 import { MenuCard } from "./MenuCard";
 import {
@@ -22,21 +23,36 @@ export function MenuSection({ items, onSelectDish }: MenuSectionProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredItems = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return items.filter((item) => {
-      const matchesCategory =
-        activeCategory === "Tất cả" || item.category === activeCategory;
-      if (!matchesCategory) {
-        return false;
-      }
-      if (!query) {
-        return true;
-      }
-      return (
-        item.item_name.toLowerCase().includes(query) ||
-        item.description.toLowerCase().includes(query)
-      );
-    });
+    const rawQuery = searchQuery.trim().toLowerCase().replace(/\s+/g, " ");
+    const normalizedQuery = normalizeVietnameseText(searchQuery);
+    const categoryItems = items.filter(
+      (item) => activeCategory === "Tất cả" || item.category === activeCategory
+    );
+
+    if (!rawQuery) {
+      return categoryItems;
+    }
+
+    const hasDiacritics = rawQuery !== normalizedQuery;
+    const exactMatches = categoryItems.filter(
+      (item) =>
+        item.item_name.toLowerCase().includes(rawQuery) ||
+        item.description.toLowerCase().includes(rawQuery)
+    );
+
+    if (hasDiacritics && exactMatches.length > 0) {
+      return [...exactMatches].sort((a, b) => {
+        const aInName = a.item_name.toLowerCase().includes(rawQuery) ? 0 : 1;
+        const bInName = b.item_name.toLowerCase().includes(rawQuery) ? 0 : 1;
+        return aInName - bInName;
+      });
+    }
+
+    return categoryItems.filter(
+      (item) =>
+        normalizeVietnameseText(item.item_name).includes(normalizedQuery) ||
+        normalizeVietnameseText(item.description).includes(normalizedQuery)
+    );
   }, [items, activeCategory, searchQuery]);
 
   const handleResetFilters = () => {

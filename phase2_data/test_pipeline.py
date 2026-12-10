@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from build_ssot import SSOT_COLUMNS, run_pipeline
+from build_ssot import SSOT_COLUMNS, deduplicate_records, run_pipeline
 from normalizers import (
     clean_text,
     normalize_category,
@@ -132,3 +132,32 @@ def test_other_normalizer_helpers() -> None:
     assert normalize_status("hết") == "out_of_stock"
     assert normalize_url("images.unsplash.com/photo-123") == "https://images.unsplash.com/photo-123"
     assert normalize_url("") == ""
+
+
+def test_deduplicate_by_normalized_item_name_across_codes() -> None:
+    """Items with different item_code but identical normalized item_name must deduplicate."""
+    sparse_mn01 = {
+        "item_code": "MN01",
+        "item_name": "Lẩu Gà Lá É Đặc Biệt",
+        "category": "Món chính",
+        "price_vnd": 285000,
+        "branch_phone": "0912345678",
+        "status": "available",
+        "image_url": "https://images.unsplash.com/photo-1547592166-23ac45744acd",
+        "description": "",
+    }
+    rich_mn99 = {
+        "item_code": "MN99",
+        "item_name": "  lẩu gà lá é đặc biệt  ",
+        "category": "Món chính",
+        "price_vnd": 285000,
+        "branch_phone": "0912345678",
+        "status": "available",
+        "image_url": "https://images.unsplash.com/photo-1547592166-23ac45744acd",
+        "description": "Nồi lẩu gà ta nấu lá é Phú Yên cho 2-3 người",
+    }
+
+    deduped = deduplicate_records([sparse_mn01, rich_mn99])
+    assert len(deduped) == 1
+    assert deduped[0]["item_code"] == "MN99"
+    assert deduped[0]["description"] == "Nồi lẩu gà ta nấu lá é Phú Yên cho 2-3 người"

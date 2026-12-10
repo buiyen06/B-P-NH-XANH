@@ -1,8 +1,11 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { AlertCircle, CalendarCheck, Loader2 } from "lucide-react";
-import type { BookingFieldErrors } from "@/lib/validation";
+import {
+  getCurrentVietnamDatetimeLocal,
+  type BookingFieldErrors,
+} from "@/lib/validation";
 
 interface BookingFormProps {
   customerName: string;
@@ -37,6 +40,8 @@ export function BookingForm({
   onNoteChange,
   onSubmit,
 }: BookingFormProps) {
+  const [minBookingTime] = useState(() => getCurrentVietnamDatetimeLocal());
+
   return (
     <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
       {submitError && (
@@ -140,12 +145,16 @@ export function BookingForm({
           id="booking-time"
           name="booking_time"
           type="datetime-local"
+          min={minBookingTime}
           required
           aria-invalid={Boolean(fieldErrors.booking_time)}
           value={bookingTime}
           onChange={(e) => onBookingTimeChange(e.target.value)}
           className="min-h-[46px] w-full rounded-xl border border-[#D8D0C1] bg-white px-3.5 py-2.5 text-base text-[#17271E] focus:border-[#173D2B] focus:outline-none"
         />
+        <p className="mt-1 text-xs text-[#526258]">
+          Khung giờ phục vụ: 10:30 – 22:30 hàng ngày (giờ Việt Nam)
+        </p>
         {fieldErrors.booking_time && (
           <p className="mt-1 text-xs text-red-700">
             {fieldErrors.booking_time}

@@ -86,7 +86,7 @@ export function MenuFilter({
       <p className="text-sm text-[#526258]">
         Đang hiển thị{" "}
         <span className="font-semibold text-[#173D2B]">{visibleCount}</span>{" "}
-        trên tổng số {totalCount} món ăn trong thực đơn chuẩn
+        trên tổng số {totalCount} món trong thực đơn
       </p>
     </div>
   );

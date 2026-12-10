@@ -93,21 +93,57 @@ def _validate_and_normalize_row(raw_row: dict[str, str]) -> tuple[dict[str, Any]
 
 
 def deduplicate_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Keep a single record per item_code, preferring the most complete entry."""
-    by_code: dict[str, dict[str, Any]] = {}
-    order: list[str] = []
+    """Keep one record per item_code or normalized item_name, preferring completeness."""
+    kept: list[dict[str, Any] | None] = []
+    by_code: dict[str, int] = {}
+    by_name: dict[str, int] = {}
 
     for record in records:
         code = record["item_code"]
-        if code not in by_code:
-            by_code[code] = record
-            order.append(code)
+        name_key = clean_text(record.get("item_name")).casefold()
+
+        matched_indices: list[int] = []
+        if code in by_code:
+            matched_indices.append(by_code[code])
+        if name_key and name_key in by_name and by_name[name_key] not in matched_indices:
+            matched_indices.append(by_name[name_key])
+
+        if not matched_indices:
+            idx = len(kept)
+            kept.append(record)
+            by_code[code] = idx
+            if name_key:
+                by_name[name_key] = idx
             continue
 
-        if _completeness_score(record) > _completeness_score(by_code[code]):
-            by_code[code] = record
+        primary_idx = matched_indices[0]
+        best_record = kept[primary_idx]
+        assert best_record is not None
+        for idx in matched_indices[1:]:
+            candidate = kept[idx]
+            if candidate is not None and _completeness_score(candidate) > _completeness_score(best_record):
+                best_record = candidate
 
-    return [by_code[code] for code in order]
+        if _completeness_score(record) > _completeness_score(best_record):
+            best_record = record
+
+        for idx in matched_indices:
+            old_rec = kept[idx]
+            if old_rec is not None:
+                by_code.pop(old_rec["item_code"], None)
+                old_name = clean_text(old_rec.get("item_name")).casefold()
+                if old_name:
+                    by_name.pop(old_name, None)
+            if idx != primary_idx:
+                kept[idx] = None
+
+        kept[primary_idx] = best_record
+        by_code[best_record["item_code"]] = primary_idx
+        best_name = clean_text(best_record.get("item_name")).casefold()
+        if best_name:
+            by_name[best_name] = primary_idx
+
+    return [item for item in kept if item is not None]
 
 
 def run_pipeline(data_dir: Path | None = None) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:

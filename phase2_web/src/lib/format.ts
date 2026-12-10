@@ -7,6 +7,18 @@ export function formatVnd(amount: number): string {
   return `${vndFormatter.format(amount)}₫`;
 }
 
+/** Normalize Vietnamese text for accent-insensitive search ("lau ga" -> "Lẩu Gà"). */
+export function normalizeVietnameseText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** Format a 10-digit Vietnamese phone string for display (e.g. "0912 345 678"). */
 export function formatPhoneDisplay(phone: string): string {
   const digits = phone.replace(/\D/g, "");
@@ -158,7 +170,7 @@ export function buildBookingsCsv(bookings: BookingRecord[]): string {
     item.customer_name,
     item.phone,
     item.guest_count,
-    item.booking_time,
+    formatBookingTime(item.booking_time),
     item.note || "",
     BOOKING_STATUS_LABEL[item.status] ?? item.status,
   ]);

@@ -40,7 +40,7 @@ export function Footer({ onOpenBooking }: FooterProps) {
             <ul className="mt-3 space-y-2 text-sm">
               <li>
                 <a href="#thuc-don" className="text-[#E8DCC7] hover:text-white">
-                  Thực đơn chuẩn SSOT
+                  Thực đơn theo mùa
                 </a>
               </li>
               <li>
@@ -53,7 +53,7 @@ export function Footer({ onOpenBooking }: FooterProps) {
               </li>
               <li>
                 <Link href="/admin" className="text-[#E8DCC7] hover:text-white">
-                  Trang quản trị (/admin)
+                  Dành cho quản trị
                 </Link>
               </li>
               <li className="pt-2">

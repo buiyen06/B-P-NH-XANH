@@ -1,20 +1,25 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Loader2 } from "lucide-react";
 import {
   AdminDashboard,
   type AdminFilterStatus,
 } from "@/components/AdminDashboard";
 import { AdminLoginCard } from "@/components/AdminLoginCard";
 import {
+  clearSavedAdminPin,
   computeBookingCounts,
   fetchAdminBookings,
   patchAdminBookingStatus,
+  readSavedAdminPin,
+  writeSavedAdminPin,
 } from "@/lib/admin-api";
 import type { BookingRecord, BookingStatus } from "@/types";
 
 export default function AdminPage() {
   const [adminPin, setAdminPin] = useState<string | null>(null);
+  const [isRestoringSession, setIsRestoringSession] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
@@ -31,6 +36,52 @@ export default function AdminPage() {
   const latestRequestIdRef = useRef(0);
   const adminPinRef = useRef<string | null>(null);
   const activeFilterRef = useRef<AdminFilterStatus>("all");
+
+  useEffect(() => {
+    let active = true;
+    const savedPin = readSavedAdminPin();
+
+    if (!savedPin) {
+      Promise.resolve().then(() => {
+        if (active) {
+          setIsRestoringSession(false);
+        }
+      });
+      return () => {
+        active = false;
+      };
+    }
+
+    fetchAdminBookings(savedPin, "all")
+      .then((result) => {
+        if (!active) return;
+        if (!result.ok) {
+          if (result.status === 401) {
+            clearSavedAdminPin();
+          }
+          return;
+        }
+        adminPinRef.current = savedPin;
+        activeFilterRef.current = "all";
+        setAdminPin(savedPin);
+        setActiveFilter("all");
+        setBookings(result.bookings);
+        setCounts(computeBookingCounts(result.bookings));
+        setDashboardError(null);
+      })
+      .catch(() => {
+        // Keep login fallback available when offline during reload.
+      })
+      .finally(() => {
+        if (active) {
+          setIsRestoringSession(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const loadForFilter = useCallback(
     async (pin: string, targetFilter: AdminFilterStatus) => {
@@ -54,6 +105,7 @@ export default function AdminPage() {
 
         if (!filteredResult.ok) {
           if (filteredResult.status === 401) {
+            clearSavedAdminPin();
             adminPinRef.current = null;
             setAdminPin(null);
             setBookings([]);
@@ -102,9 +154,11 @@ export default function AdminPage() {
     try {
       const result = await fetchAdminBookings(pin, "all");
       if (!result.ok) {
+        clearSavedAdminPin();
         setAuthError(result.error);
         return false;
       }
+      writeSavedAdminPin(pin);
       adminPinRef.current = pin;
       activeFilterRef.current = "all";
       setAdminPin(pin);
@@ -148,6 +202,7 @@ export default function AdminPage() {
       }
       if (!result.ok) {
         if (result.status === 401) {
+          clearSavedAdminPin();
           latestRequestIdRef.current += 1;
           adminPinRef.current = null;
           setAdminPin(null);
@@ -169,6 +224,7 @@ export default function AdminPage() {
   };
 
   const handleLogout = () => {
+    clearSavedAdminPin();
     latestRequestIdRef.current += 1;
     adminPinRef.current = null;
     activeFilterRef.current = "all";
@@ -181,6 +237,20 @@ export default function AdminPage() {
     setAuthError(null);
     setDashboardError(null);
   };
+
+  if (isRestoringSession) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F2] px-4">
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-2xl border border-[#E3DDD0] bg-white px-6 py-4 text-sm font-medium text-[#173D2B]"
+        >
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          <span>Đang khôi phục phiên quản trị...</span>
+        </div>
+      </div>
+    );
+  }
 
   if (!adminPin) {
     return (

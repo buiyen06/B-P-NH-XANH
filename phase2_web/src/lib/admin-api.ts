@@ -1,6 +1,32 @@
 import type { AdminFilterStatus } from "@/components/AdminDashboard";
 import type { BookingRecord, BookingStatus } from "@/types";
 
+const ADMIN_SESSION_STORAGE_KEY = "bnx_admin_session_pin";
+
+export function readSavedAdminPin(): string | null {
+  try {
+    return window.sessionStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function writeSavedAdminPin(pin: string): void {
+  try {
+    window.sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, pin);
+  } catch {
+    // Ignore storage quota or private-mode restrictions.
+  }
+}
+
+export function clearSavedAdminPin(): void {
+  try {
+    window.sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
+  } catch {
+    // Ignore storage access restrictions.
+  }
+}
+
 export function computeBookingCounts(
   rows: BookingRecord[]
 ): Record<AdminFilterStatus, number> {
