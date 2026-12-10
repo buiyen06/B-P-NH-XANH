@@ -30,6 +30,37 @@ export function normalizePhoneVN(raw: string): string | null {
   return /^0\d{9}$/.test(normalized) ? normalized : null;
 }
 
+function isValidBookingTime(value: string): boolean {
+  if (value.length > 64) {
+    return false;
+  }
+  const match =
+    /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(?:Z|[+-]\d{2}(?::?\d{2})?)?$/.exec(
+      value
+    );
+  if (!match) {
+    return false;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = match[6] ? Number(match[6]) : 0;
+
+  const utcDate = new Date(
+    Date.UTC(year, month - 1, day, hour, minute, second)
+  );
+  return (
+    utcDate.getUTCFullYear() === year &&
+    utcDate.getUTCMonth() === month - 1 &&
+    utcDate.getUTCDate() === day &&
+    utcDate.getUTCHours() === hour &&
+    utcDate.getUTCMinutes() === minute &&
+    utcDate.getUTCSeconds() === second
+  );
+}
+
 export interface ValidationResult {
   valid: boolean;
   error?: string;
@@ -76,6 +107,8 @@ export function validateBookingInput(raw: {
     typeof raw.booking_time === "string" ? raw.booking_time.trim() : "";
   if (!bookingTime) {
     fieldErrors.booking_time = "Vui lòng chọn ngày và giờ đến.";
+  } else if (!isValidBookingTime(bookingTime)) {
+    fieldErrors.booking_time = "Ngày và giờ đến không hợp lệ.";
   }
 
   const note = typeof raw.note === "string" ? raw.note.trim().slice(0, 500) : "";

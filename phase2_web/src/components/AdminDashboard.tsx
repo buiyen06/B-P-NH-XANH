@@ -26,7 +26,7 @@ interface AdminDashboardProps {
   onRefresh: () => Promise<void>;
   onLogout: () => void;
   isLoading: boolean;
-  updatingId: number | null;
+  updatingIds: number[];
   errorMessage: string | null;
 }
 
@@ -46,10 +46,11 @@ export function AdminDashboard({
   onRefresh,
   onLogout,
   isLoading,
-  updatingId,
+  updatingIds,
   errorMessage,
 }: AdminDashboardProps) {
-  const isExportDisabled = isLoading || updatingId !== null || bookings.length === 0;
+  const isExportDisabled =
+    isLoading || updatingIds.length > 0 || bookings.length === 0;
 
   const handleExportCsv = () => {
     if (isExportDisabled) {
@@ -210,25 +211,27 @@ export function AdminDashboard({
               ))}
             </div>
           ) : bookings.length === 0 ? (
-            <div
-              role="status"
-              className="flex flex-col items-center justify-center px-6 py-14 text-center"
-            >
-              <Inbox
-                className="mb-3 h-10 w-10 text-[#879B70]"
-                aria-hidden="true"
-              />
-              <p className="font-serif text-lg font-semibold text-[#173D2B]">
-                Chưa có đơn đặt bàn nào
-              </p>
-              <p className="mt-1 text-sm text-[#526258]">
-                Không có đơn đặt bàn trong bộ lọc trạng thái hiện tại.
-              </p>
-            </div>
+            errorMessage ? null : (
+              <div
+                role="status"
+                className="flex flex-col items-center justify-center px-6 py-14 text-center"
+              >
+                <Inbox
+                  className="mb-3 h-10 w-10 text-[#879B70]"
+                  aria-hidden="true"
+                />
+                <p className="font-serif text-lg font-semibold text-[#173D2B]">
+                  Chưa có đơn đặt bàn nào
+                </p>
+                <p className="mt-1 text-sm text-[#526258]">
+                  Không có đơn đặt bàn trong bộ lọc trạng thái hiện tại.
+                </p>
+              </div>
+            )
           ) : (
             <AdminBookingsTable
               bookings={bookings}
-              updatingId={updatingId}
+              updatingIds={updatingIds}
               onStatusUpdate={onStatusUpdate}
             />
           )}

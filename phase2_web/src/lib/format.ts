@@ -22,8 +22,29 @@ const VN_BOOKING_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
   year: "numeric",
   hour: "2-digit",
   minute: "2-digit",
-  hour12: false,
+  hourCycle: "h23",
 };
+
+function isValidCalendarParts(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  second: number
+): boolean {
+  const utcDate = new Date(
+    Date.UTC(year, month - 1, day, hour, minute, second)
+  );
+  return (
+    utcDate.getUTCFullYear() === year &&
+    utcDate.getUTCMonth() === month - 1 &&
+    utcDate.getUTCDate() === day &&
+    utcDate.getUTCHours() === hour &&
+    utcDate.getUTCMinutes() === minute &&
+    utcDate.getUTCSeconds() === second
+  );
+}
 
 /**
  * Format ISO/datetime-local strings concisely for Vietnamese dining UI.
@@ -48,29 +69,41 @@ export function formatBookingTime(value: string): string {
     const minute = Number(localMatch[5]);
     const second = localMatch[6] ? Number(localMatch[6]) : 0;
 
-    const utcDate = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
-    const isValidCalendarDate =
-      utcDate.getUTCFullYear() === year &&
-      utcDate.getUTCMonth() === month - 1 &&
-      utcDate.getUTCDate() === day &&
-      utcDate.getUTCHours() === hour &&
-      utcDate.getUTCMinutes() === minute &&
-      utcDate.getUTCSeconds() === second;
-
-    if (!isValidCalendarDate) {
+    if (!isValidCalendarParts(year, month, day, hour, minute, second)) {
       return trimmed;
     }
 
+    const utcDate = new Date(
+      Date.UTC(year, month - 1, day, hour, minute, second)
+    );
     return new Intl.DateTimeFormat("vi-VN", {
       ...VN_BOOKING_TIME_OPTIONS,
       timeZone: "UTC",
     }).format(utcDate);
   }
 
-  const isoCandidate = trimmed.replace(
-    /^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})/,
-    "$1T$2"
-  );
+  const isoParts =
+    /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(?:Z|[+-]\d{2}(?::?\d{2})?)?$/.exec(
+      trimmed
+    );
+  if (
+    isoParts &&
+    !isValidCalendarParts(
+      Number(isoParts[1]),
+      Number(isoParts[2]),
+      Number(isoParts[3]),
+      Number(isoParts[4]),
+      Number(isoParts[5]),
+      isoParts[6] ? Number(isoParts[6]) : 0
+    )
+  ) {
+    return trimmed;
+  }
+
+  const isoCandidate = trimmed
+    .replace(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})/, "$1T$2")
+    .replace(/(\.\d{3})\d+/, "$1")
+    .replace(/([+-]\d{2})$/, "$1:00");
   const parsed = new Date(isoCandidate);
   if (Number.isNaN(parsed.getTime())) {
     return trimmed;

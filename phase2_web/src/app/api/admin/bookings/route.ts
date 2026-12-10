@@ -84,7 +84,12 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const bookingId = Number(body.id);
+  const bookingId =
+    typeof body.id === "number"
+      ? body.id
+      : typeof body.id === "string" && /^\d+$/.test(body.id.trim())
+        ? Number(body.id.trim())
+        : NaN;
   if (!Number.isInteger(bookingId) || bookingId <= 0) {
     return NextResponse.json(
       { error: "Mã định danh đơn đặt bàn (id) không hợp lệ." },

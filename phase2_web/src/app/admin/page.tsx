@@ -6,6 +6,11 @@ import {
   type AdminFilterStatus,
 } from "@/components/AdminDashboard";
 import { AdminLoginCard } from "@/components/AdminLoginCard";
+import {
+  computeBookingCounts,
+  fetchAdminBookings,
+  patchAdminBookingStatus,
+} from "@/lib/admin-api";
 import type { BookingRecord, BookingStatus } from "@/types";
 
 export default function AdminPage() {
@@ -21,50 +26,11 @@ export default function AdminPage() {
   });
   const [activeFilter, setActiveFilter] = useState<AdminFilterStatus>("all");
   const [isLoading, setIsLoading] = useState(false);
-  const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [updatingIds, setUpdatingIds] = useState<number[]>([]);
   const [dashboardError, setDashboardError] = useState<string | null>(null);
   const latestRequestIdRef = useRef(0);
-
-  const computeCounts = useCallback((rows: BookingRecord[]) => {
-    const next: Record<AdminFilterStatus, number> = {
-      all: rows.length,
-      new: 0,
-      confirmed: 0,
-      cancelled: 0,
-    };
-    for (const item of rows) {
-      next[item.status] += 1;
-    }
-    return next;
-  }, []);
-
-  const fetchBookings = useCallback(
-    async (pin: string, status: AdminFilterStatus = "all") => {
-      const query = status !== "all" ? `?status=${status}` : "";
-      const response = await fetch(`/api/admin/bookings${query}`, {
-        headers: { "x-admin-pin": pin },
-        cache: "no-store",
-      });
-
-      const payload = (await response.json().catch(() => null)) as {
-        bookings?: BookingRecord[];
-        error?: string;
-      } | null;
-
-      if (response.status === 401) {
-        return { ok: false as const, status: 401, error: "Mã PIN không đúng." };
-      }
-      if (!response.ok || !payload?.bookings) {
-        return {
-          ok: false as const,
-          status: response.status,
-          error: payload?.error || "Không thể tải dữ liệu đặt bàn.",
-        };
-      }
-      return { ok: true as const, bookings: payload.bookings };
-    },
-    []
-  );
+  const adminPinRef = useRef<string | null>(null);
+  const activeFilterRef = useRef<AdminFilterStatus>("all");
 
   const loadForFilter = useCallback(
     async (pin: string, targetFilter: AdminFilterStatus) => {
@@ -73,19 +39,24 @@ export default function AdminPage() {
       setDashboardError(null);
       try {
         const [filteredResult, allResult] = await Promise.all([
-          fetchBookings(pin, targetFilter),
+          fetchAdminBookings(pin, targetFilter),
           targetFilter === "all"
             ? Promise.resolve(null)
-            : fetchBookings(pin, "all"),
+            : fetchAdminBookings(pin, "all"),
         ]);
 
-        if (requestId !== latestRequestIdRef.current) {
+        if (
+          requestId !== latestRequestIdRef.current ||
+          adminPinRef.current !== pin
+        ) {
           return false;
         }
 
         if (!filteredResult.ok) {
           if (filteredResult.status === 401) {
+            adminPinRef.current = null;
             setAdminPin(null);
+            setBookings([]);
             setAuthError("Phiên đăng nhập không hợp lệ, vui lòng nhập lại PIN.");
           } else {
             setDashboardError(filteredResult.error);
@@ -101,37 +72,45 @@ export default function AdminPage() {
               ? filteredResult.bookings
               : null;
         if (countSource) {
-          setCounts(computeCounts(countSource));
+          setCounts(computeBookingCounts(countSource));
         }
         return true;
       } catch {
-        if (requestId !== latestRequestIdRef.current) {
+        if (
+          requestId !== latestRequestIdRef.current ||
+          adminPinRef.current !== pin
+        ) {
           return false;
         }
         setDashboardError("Mất kết nối máy chủ khi tải dữ liệu.");
         return false;
       } finally {
-        if (requestId === latestRequestIdRef.current) {
+        if (
+          requestId === latestRequestIdRef.current &&
+          adminPinRef.current === pin
+        ) {
           setIsLoading(false);
         }
       }
     },
-    [computeCounts, fetchBookings]
+    []
   );
 
   const handleAuthenticate = async (pin: string): Promise<boolean> => {
     setAuthError(null);
     latestRequestIdRef.current += 1;
     try {
-      const result = await fetchBookings(pin, "all");
+      const result = await fetchAdminBookings(pin, "all");
       if (!result.ok) {
         setAuthError(result.error);
         return false;
       }
+      adminPinRef.current = pin;
+      activeFilterRef.current = "all";
       setAdminPin(pin);
       setActiveFilter("all");
       setBookings(result.bookings);
-      setCounts(computeCounts(result.bookings));
+      setCounts(computeBookingCounts(result.bookings));
       setDashboardError(null);
       return true;
     } catch {
@@ -141,63 +120,62 @@ export default function AdminPage() {
   };
 
   const handleFilterChange = (nextFilter: AdminFilterStatus) => {
+    if (nextFilter !== activeFilterRef.current) {
+      setBookings([]);
+    }
+    activeFilterRef.current = nextFilter;
     setActiveFilter(nextFilter);
-    if (adminPin) {
-      void loadForFilter(adminPin, nextFilter);
+    if (adminPinRef.current) {
+      void loadForFilter(adminPinRef.current, nextFilter);
     }
   };
 
   const handleRefresh = async () => {
-    if (adminPin) {
-      await loadForFilter(adminPin, activeFilter);
+    if (adminPinRef.current) {
+      await loadForFilter(adminPinRef.current, activeFilterRef.current);
     }
   };
 
   const handleStatusUpdate = async (id: number, nextStatus: BookingStatus) => {
-    if (!adminPin) return;
-    setUpdatingId(id);
+    const sessionPin = adminPinRef.current;
+    if (!sessionPin) return;
+    setUpdatingIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     setDashboardError(null);
     try {
-      const response = await fetch("/api/admin/bookings", {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          "x-admin-pin": adminPin,
-        },
-        body: JSON.stringify({ id, status: nextStatus }),
-      });
-
-      const payload = (await response.json().catch(() => null)) as {
-        booking?: BookingRecord;
-        error?: string;
-      } | null;
-
-      if (response.status === 401) {
-        latestRequestIdRef.current += 1;
-        setAdminPin(null);
-        setAuthError("Phiên đăng nhập không hợp lệ, vui lòng nhập lại PIN.");
+      const result = await patchAdminBookingStatus(sessionPin, id, nextStatus);
+      if (adminPinRef.current !== sessionPin) {
         return;
       }
-
-      if (!response.ok || !payload?.booking) {
-        setDashboardError(
-          payload?.error || "Không thể cập nhật trạng thái đơn."
-        );
+      if (!result.ok) {
+        if (result.status === 401) {
+          latestRequestIdRef.current += 1;
+          adminPinRef.current = null;
+          setAdminPin(null);
+          setBookings([]);
+          setAuthError("Phiên đăng nhập không hợp lệ, vui lòng nhập lại PIN.");
+          return;
+        }
+        setDashboardError(result.error);
         return;
       }
-
-      await loadForFilter(adminPin, activeFilter);
+      await loadForFilter(sessionPin, activeFilterRef.current);
     } catch {
-      setDashboardError("Mất kết nối khi cập nhật trạng thái vào Supabase.");
+      if (adminPinRef.current === sessionPin) {
+        setDashboardError("Mất kết nối khi cập nhật trạng thái vào Supabase.");
+      }
     } finally {
-      setUpdatingId(null);
+      setUpdatingIds((prev) => prev.filter((itemId) => itemId !== id));
     }
   };
 
   const handleLogout = () => {
     latestRequestIdRef.current += 1;
+    adminPinRef.current = null;
+    activeFilterRef.current = "all";
     setIsLoading(false);
+    setUpdatingIds([]);
     setAdminPin(null);
+    setActiveFilter("all");
     setBookings([]);
     setCounts({ all: 0, new: 0, confirmed: 0, cancelled: 0 });
     setAuthError(null);
@@ -223,7 +201,7 @@ export default function AdminPage() {
       onRefresh={handleRefresh}
       onLogout={handleLogout}
       isLoading={isLoading}
-      updatingId={updatingId}
+      updatingIds={updatingIds}
       errorMessage={dashboardError}
     />
   );

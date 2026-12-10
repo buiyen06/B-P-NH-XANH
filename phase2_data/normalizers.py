@@ -71,7 +71,7 @@ def normalize_price(value: Optional[str]) -> Optional[int]:
         cleaned = re.sub(r"(nghìn|ngàn|k)\s*$", "", cleaned).strip()
 
     cleaned = re.sub(r"\s+", "", cleaned)
-    if not cleaned or not re.fullmatch(r"[\d.,]+", cleaned):
+    if not cleaned or not re.fullmatch(r"[\d.,]+", cleaned) or not re.search(r"\d", cleaned):
         return None
 
     # Treat exact 3-digit grouping (e.g. 285.000, 1.250, or 1,250k) as thousands separators.
@@ -80,7 +80,7 @@ def normalize_price(value: Optional[str]) -> Optional[int]:
         numeric_value = int(cleaned.replace(".", "")) * multiplier
     elif re.fullmatch(r"\d{1,3}(,\d{3})+", cleaned) and multiplier <= 1_000:
         numeric_value = int(cleaned.replace(",", "")) * multiplier
-    elif cleaned.count(",") + cleaned.count(".") == 1:
+    elif re.fullmatch(r"\d+[.,]\d+", cleaned):
         numeric_value = round(float(cleaned.replace(",", ".")) * multiplier)
     elif cleaned.isdigit():
         numeric_value = int(cleaned) * multiplier

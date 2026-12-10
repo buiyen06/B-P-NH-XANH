@@ -9,7 +9,7 @@ import type { BookingRecord, BookingStatus } from "@/types";
 
 interface AdminBookingsTableProps {
   bookings: BookingRecord[];
-  updatingId: number | null;
+  updatingIds: number[];
   onStatusUpdate: (id: number, nextStatus: BookingStatus) => Promise<void>;
 }
 
@@ -21,7 +21,7 @@ const STATUS_BADGE_STYLES: Record<BookingStatus, string> = {
 
 export function AdminBookingsTable({
   bookings,
-  updatingId,
+  updatingIds,
   onStatusUpdate,
 }: AdminBookingsTableProps) {
   return (
@@ -72,7 +72,7 @@ export function AdminBookingsTable({
                   <select
                     aria-label={`Đổi trạng thái đơn ${booking.booking_code}`}
                     value={booking.status}
-                    disabled={updatingId === booking.id}
+                    disabled={updatingIds.includes(booking.id)}
                     onChange={(event) =>
                       void onStatusUpdate(
                         booking.id,
